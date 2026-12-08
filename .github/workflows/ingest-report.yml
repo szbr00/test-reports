@@ -1,18 +1,22 @@
-# Accept a sanitized container-lane report from the cvtest nightly workflow.
+# Accept sanitized reports from the cvtest workflows.
 # The payload is untrusted; scripts/validate_report.py enforces the public
 # report contract before anything is written or committed. A withdraw event
 # removes a report that was dispatched by mistake.
-name: Ingest container lane report
+name: Ingest public test report
 
 on:
   repository_dispatch:
-    types: [curvine-container-report, curvine-container-report-withdraw]
+    types:
+      - curvine-container-report
+      - curvine-container-report-withdraw
+      - curvine-full-chain-report
+      - curvine-full-chain-report-withdraw
 
 permissions:
   contents: write
 
 concurrency:
-  group: ingest-container-report
+  group: ingest-public-report
   cancel-in-progress: false
 
 jobs:
@@ -33,7 +37,7 @@ jobs:
           printf '%s' "$PAYLOAD" > "$RUNNER_TEMP/payload.json"
 
       - name: Validate and install report
-        if: github.event.action == 'curvine-container-report'
+        if: ${{ !contains(github.event.action, 'withdraw') }}
         id: report
         run: |
           set -euo pipefail
@@ -43,7 +47,7 @@ jobs:
           echo "validated $path"
 
       - name: Withdraw report
-        if: github.event.action == 'curvine-container-report-withdraw'
+        if: contains(github.event.action, 'withdraw')
         id: withdraw
         run: |
           set -euo pipefail
@@ -70,11 +74,21 @@ jobs:
             exit 0
           fi
           filename=$(basename "$TARGET")
-          date=${filename%-container-lane.md}
-          if [ "$ACTION" = "curvine-container-report-withdraw" ]; then
-            git commit -m "docs: withdraw container lane report $date"
+          case "$filename" in
+            *-full-chain.md)
+              kind="full chain"
+              date=${filename%-full-chain.md}
+              ;;
+            *)
+              kind="container lane"
+              date=${filename%-container-lane.md}
+              ;;
+          esac
+          if [ "$ACTION" = "curvine-container-report-withdraw" ] \
+            || [ "$ACTION" = "curvine-full-chain-report-withdraw" ]; then
+            git commit -m "docs: withdraw $kind report $date"
           else
-            git commit -m "docs: add container lane report $date"
+            git commit -m "docs: add $kind report $date"
           fi
           git pull --rebase origin main
           git push origin HEAD:main

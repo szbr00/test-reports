@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Validate and install a container-lane report from a repository_dispatch.
+"""Validate and install a public report from a repository_dispatch.
 
-The payload is untrusted: it arrives from another repository. Only the exact
+The payload is untrusted: it arrives from another repository. Only an exact
 front matter, a fixed filename and a results-only English body are accepted.
 No HTML, links, paths, IPs, digests, run ids, CJK text or backticks may pass.
 The payload channel selects the target directory: release lands in the public
 listing, probe lands under content/_probe which Hugo never renders.
+
+Two report kinds are accepted: the single container lane and the full-chain
+profile matrix. Each kind owns its slug, title, tags and required sections.
 """
 
 from __future__ import annotations
@@ -18,12 +21,33 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SLUG = "container-lane"
 MAX_BYTES = 50000
 KEEP_DAYS = 30
 # A probe lands under content/_probe, which Hugo never renders, so rollout
 # traffic cannot reach the published listing.
 CHANNELS = {"release": ROOT / "content" / "reports", "probe": ROOT / "content" / "_probe"}
+
+# Per-kind contract. The full-chain performance tables carry a slash in a
+# header (SPEED GiB/s), so only parentheses stay banned there.
+SLUGS = {
+    "container-lane": {
+        "title": '"Curvine container lane daily test report - %s"',
+        "link": '"%s container-lane"',
+        "tags": {"go": "[container-lane, daily, go]",
+                 "no-go": "[container-lane, daily, no-go]"},
+        "headings": ("## Quality conclusion", "## Test results", "## Follow-up"),
+        "header_banned": ("/", "(", ")"),
+    },
+    "full-chain": {
+        "title": '"Curvine full-chain daily test report - %s"',
+        "link": '"%s full-chain"',
+        "tags": {"go": "[full-chain, daily, go]",
+                 "no-go": "[full-chain, daily, no-go]"},
+        "headings": ("## Quality conclusion", "## Test results", "## Follow-up",
+                     "## Publication note"),
+        "header_banned": ("(", ")"),
+    },
+}
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 H1_RE = re.compile(r"^# ", re.M)
@@ -71,7 +95,7 @@ def _front_matter(text: str) -> tuple[dict[str, str], str]:
     return front, parts[2]
 
 
-def _validate_table(lines: list[str]) -> None:
+def _validate_table(lines: list[str], header_banned: tuple[str, ...]) -> None:
     index = 0
     while index < len(lines):
         line = lines[index]
@@ -82,7 +106,7 @@ def _validate_table(lines: list[str]) -> None:
             if len(header) != len(separator):
                 raise Invalid("table header/separator width mismatch")
             for name in header:
-                if "/" in name or "(" in name or ")" in name:
+                if any(char in name for char in header_banned):
                     raise Invalid("unsupported character in table header")
             row_index = index + 2
             while row_index < len(lines) and lines[row_index].startswith("|"):
@@ -98,7 +122,11 @@ def _validate_table(lines: list[str]) -> None:
         index += 1
 
 
-def validate(content: str, expected_date: str | None = None) -> str:
+def validate(content: str, expected_date: str | None = None,
+             slug: str = "container-lane") -> str:
+    if slug not in SLUGS:
+        raise Invalid("unknown report slug")
+    spec = SLUGS[slug]
     if not isinstance(content, str):
         raise Invalid("content must be a string")
     size = len(content.encode("utf-8"))
@@ -118,9 +146,9 @@ def validate(content: str, expected_date: str | None = None) -> str:
         raise Invalid("date is in the future")
     if parsed < today - dt.timedelta(days=KEEP_DAYS):
         raise Invalid("date is older than the 30-day retention window")
-    if front["title"] != '"Curvine container lane daily test report - %s"' % date:
+    if front["title"] != spec["title"] % date:
         raise Invalid("unexpected title")
-    if front["linkTitle"] != '"%s container-lane"' % date:
+    if front["linkTitle"] != spec["link"] % date:
         raise Invalid("unexpected linkTitle")
     if front["weight"] != "-" + date.replace("-", ""):
         raise Invalid("unexpected weight")
@@ -139,17 +167,20 @@ def validate(content: str, expected_date: str | None = None) -> str:
     if body.count("> [!TIP]") + body.count("> [!CAUTION]") != 1:
         raise Invalid("expected exactly one GO/NO-GO alert")
     tags = front["tags"]
-    if "> [!TIP]" in body and tags != "[container-lane, daily, go]":
+    if "> [!TIP]" in body and tags != spec["tags"]["go"]:
         raise Invalid("GO alert and tags disagree")
-    if "> [!CAUTION]" in body and tags != "[container-lane, daily, no-go]":
+    if "> [!CAUTION]" in body and tags != spec["tags"]["no-go"]:
         raise Invalid("NO-GO alert and tags disagree")
-    for heading in ("## Quality conclusion", "## Test results", "## Follow-up"):
+    for heading in spec["headings"]:
         if heading not in body:
             raise Invalid("missing %s" % heading)
     if not (body.index("## Quality conclusion") < body.index("## Test results")
             < body.index("## Follow-up")):
         raise Invalid("section order is invalid")
-    _validate_table(body.splitlines())
+    if "## Publication note" in spec["headings"] and (
+            body.index("## Follow-up") > body.index("## Publication note")):
+        raise Invalid("Publication note must follow Follow-up")
+    _validate_table(body.splitlines(), spec["header_banned"])
     return date
 
 
@@ -171,12 +202,12 @@ def main(argv: list[str] | None = None) -> int:
         channel = payload.get("channel", "release")
         if not isinstance(date, str) or not DATE_RE.match(date):
             raise Invalid("payload date must be YYYY-MM-DD")
-        if slug != SLUG:
-            raise Invalid("payload slug must be %s" % SLUG)
+        if slug not in SLUGS:
+            raise Invalid("payload slug must be one of %s" % ", ".join(sorted(SLUGS)))
         if channel not in CHANNELS:
             raise Invalid("payload channel must be one of %s" % ", ".join(sorted(CHANNELS)))
         directory = CHANNELS[channel]
-        target = directory / ("%s-%s.md" % (date, SLUG))
+        target = directory / ("%s-%s.md" % (date, slug))
 
         if args.withdraw:
             if not target.is_file():
@@ -188,8 +219,8 @@ def main(argv: list[str] | None = None) -> int:
 
         if not isinstance(content, str):
             raise Invalid("payload content must be a string")
-        validated = validate(content, date)
-        target = directory / ("%s-%s.md" % (validated, SLUG))
+        validated = validate(content, date, slug)
+        target = directory / ("%s-%s.md" % (validated, slug))
     except (OSError, ValueError, Invalid) as exc:
         print("invalid report: %s" % exc, file=sys.stderr)
         return 2
