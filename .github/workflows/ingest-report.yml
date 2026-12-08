@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: ingest-public-report
@@ -57,6 +58,7 @@ jobs:
           echo "withdrew $path"
 
       - name: Commit report
+        id: commit
         env:
           TARGET: ${{ steps.report.outputs.path }}${{ steps.withdraw.outputs.path }}
           ACTION: ${{ github.event.action }}
@@ -92,3 +94,13 @@ jobs:
           fi
           git pull --rebase origin main
           git push origin HEAD:main
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      # A push made with the job's GITHUB_TOKEN does not emit a push event, so
+      # the pages workflow never sees it. workflow_dispatch is exempt from that
+      # restriction and is the only way to rebuild the site from here.
+      - name: Rebuild site
+        if: steps.commit.outputs.committed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref main
