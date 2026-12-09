@@ -21,7 +21,7 @@ tags: [container-lane, daily, no-go]
 | New regressions | No failures outside the known baseline | 0 new failures | FAIL |
 | Build | Scoped build produced a usable dist | completed | PASS |
 | Resource cleanup | No leftover processes or mounts | 0 processes / 0 mounts | PASS |
-| Failure attribution | Every failed case is assigned to a root-cause group | 85/85 failed case records attributed; 4 root-cause groups | PASS |
+| Failure attribution | Every failed case is assigned to a root-cause group | 14/14 failed case records attributed; 4 root-cause groups | PASS |
 
 ### Conclusion
 
@@ -33,35 +33,35 @@ tags: [container-lane, daily, no-go]
 
 | Profile | Preflight | Result | Duration | Class | Cleanup |
 | --- | --- | --- | --- | --- | --- |
-| ltp:posix-cv-smoke | PASS | PASS | 24m21s | known_failures | PASSED |
-| ltp:fs_perms_simple | PASS | PASS | 11.0s | passed | PASSED |
-| ltp:fsx | PASS | PASS | 29.0s | passed | PASSED |
-| ltp:fs_bind | PASS | PASS | 27.8s | passed | PASSED |
-| ltp:smoketest | PASS | PASS | 16.4s | passed | PASSED |
-| ltp:io | PASS | PASS | 10.9s | passed | PASSED |
-| ltp:fs-jfs | PASS | PASS | 6m07s | passed | PASSED |
-| ltp:syscalls-jfs | PASS | FAIL | 18m39s | failed | PASSED |
+| ltp:posix-cv-smoke | PASS | PASS | 20m40s | known_failures | PASSED |
+| ltp:fs_perms_simple | PASS | PASS | 10.8s | passed | PASSED |
+| ltp:fsx | PASS | PASS | 28.6s | passed | PASSED |
+| ltp:fs_bind | PASS | PASS | 24.9s | passed | PASSED |
+| ltp:smoketest | PASS | PASS | 15.5s | passed | PASSED |
+| ltp:io | PASS | PASS | 10.8s | passed | PASSED |
+| ltp:fs-jfs | PASS | PASS | 10m20s | passed | PASSED |
+| ltp:syscalls-jfs | PASS | FAIL | 20m37s | failed | PASSED |
 
 ### Suite summary
 
 | Suite | Result | Total | Passed | Failed | Skipped | Known | New | Duration |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ltp:posix-cv-smoke | PASS | 53 | 53 | 0 | 0 | - | - | 9.8s |
-| nextest:ci-no-ufs | PASS | 4020 | 4011 | 9 | 0 | 9 | 0 | 24m00s |
-| ltp:fs_perms_simple | PASS | 18 | 18 | 0 | 0 | - | - | 0.5s |
-| ltp:fsx | PASS | 1 | 1 | 0 | 0 | - | - | 18.6s |
-| ltp:fs_bind | PASS | 95 | 95 | 0 | 0 | - | - | 14.3s |
-| ltp:smoketest | PASS | 12 | 9 | 0 | 3 | - | - | 2.9s |
+| ltp:posix-cv-smoke | PASS | 53 | 53 | 0 | 0 | - | - | 9.5s |
+| nextest:ci-no-ufs | PASS | 4020 | 4011 | 9 | 0 | 9 | 0 | 20m17s |
+| ltp:fs_perms_simple | PASS | 18 | 18 | 0 | 0 | - | - | 0.4s |
+| ltp:fsx | PASS | 1 | 1 | 0 | 0 | - | - | 15.1s |
+| ltp:fs_bind | PASS | 95 | 95 | 0 | 0 | - | - | 11.5s |
+| ltp:smoketest | PASS | 12 | 9 | 0 | 3 | - | - | 2.0s |
 | ltp:io | PASS | 2 | 2 | 0 | 0 | - | - | 0.4s |
-| ltp:fs-jfs | PASS | 29 | 26 | 0 | 3 | - | - | 5m53s |
-| ltp:syscalls-jfs | FAIL | 1252 | 1097 | 76 | 79 | - | - | 18m25s |
+| ltp:fs-jfs | PASS | 29 | 26 | 0 | 3 | - | - | 10m10s |
+| ltp:syscalls-jfs | FAIL | 1252 | 1147 | 5 | 100 | - | - | 20m27s |
 
 ### LTP
 
 - Status: **FAIL**
 - Suites completed: **8**
 - Suites remaining: **0**
-- Stats: **1301** passed / **76** real failed / **85** skipped / **0** report-consistency errors
+- Stats: **1351** passed / **5** real failed / **106** skipped / **0** report-consistency errors
 
 | Suite | Status | Passed | Real failed | Skipped | Report errors | Return code |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -72,7 +72,7 @@ tags: [container-lane, daily, no-go]
 | smoketest | PASS | 9 | 0 | 3 | 0 | 0 |
 | io | PASS | 2 | 0 | 0 | 0 | 0 |
 | fs-jfs | PASS | 26 | 0 | 3 | 0 | 0 |
-| syscalls-jfs | FAIL | 1097 | 76 | 79 | 0 | 1 |
+| syscalls-jfs | FAIL | 1147 | 5 | 100 | 0 | 1 |
 
 ## Failures and attribution
 
@@ -107,62 +107,16 @@ tags: [container-lane, daily, no-go]
 - Class: **unknown_failure**
 - Failure layer: **product**
 - Root-cause confidence: **low**
-- Root cause: ltp:syscalls-jfs reports 76 failing cases
+- Root cause: ltp:syscalls-jfs reports 5 failing cases
 - Recommendation: rerun the suite and inspect the failing cases in its run log
 
 ### New failures
 
-- acct01
-- acct02
-- delete_module01
-- delete_module03
-- eventfd01
-- eventfd02
-- eventfd03
-- eventfd04
-- eventfd05
-- eventfd06
-- fcntl38
-- fcntl38_64
-- fcntl39
-- fcntl39_64
-- finit_module01
-- finit_module02
-- fsetxattr02
-- ftruncate04
-- ftruncate04_64
-- init_module01
-- init_module02
-- io_cancel01
-- io_cancel02
-- io_destroy02
-- io_getevents01
-- io_getevents02
-- io_setup02
-- io_submit02
-- io_submit03
-- ioctl08
-- ioctl_loop01
-- ioctl_loop02
-- ioctl_loop03
-- ioctl_loop04
-- ioctl_loop05
-- ioctl_loop06
-- ioctl_loop07
 - ioctl_pidfd05
 - ioctl_pidfd06
-- ioperm01
-- ioperm02
-- iopl01
-- iopl02
 - landlock08
-- listmount04
-- madvise06
-- madvise11
-- mmap22
-- msgget04
-- msgget05
-- and **26** more
+- recvmsg02
+- setxattr03
 
 ### Known failures
 
@@ -193,82 +147,11 @@ Phase: **suite**. Reason: **suite_failed**.
 | curvine-server::journal_test::test_ufs_loader_complete_file_skips_non_mount | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-nextest-curvine-server |
 | curvine-server::journal_test::test_ufs_loader_mkdir_recreates_missing_ufs_parent | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-nextest-curvine-server |
 | curvine-server::serving_gate_failover_test::abrupt_failover_during_writes_keeps_inode_ids_unique | nextest:ci-no-ufs | FAIL | the failover never rejected a write | g-nextest-curvine-server |
-| acct01 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| acct02 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| delete_module01 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| delete_module03 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| eventfd01 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| eventfd02 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| eventfd03 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| eventfd04 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| eventfd05 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| eventfd06 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| fcntl38 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| fcntl38_64 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| fcntl39 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| fcntl39_64 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| finit_module01 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| finit_module02 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| fsetxattr02 | ltp:syscalls-jfs | FAIL | failed 0 | g-ltp-syscalls-jfs |
-| ftruncate04 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| ftruncate04_64 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| init_module01 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| init_module02 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| io_cancel01 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| io_cancel02 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| io_destroy02 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| io_getevents01 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| io_getevents02 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| io_setup02 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| io_submit02 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| io_submit03 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| ioctl08 | ltp:syscalls-jfs | FAIL | failed 0 | g-ltp-syscalls-jfs |
-| ioctl_loop01 | ltp:syscalls-jfs | FAIL | failed 0 | g-ltp-syscalls-jfs |
-| ioctl_loop02 | ltp:syscalls-jfs | FAIL | failed 0 | g-ltp-syscalls-jfs |
-| ioctl_loop03 | ltp:syscalls-jfs | FAIL | failed 0 | g-ltp-syscalls-jfs |
-| ioctl_loop04 | ltp:syscalls-jfs | FAIL | failed 0 | g-ltp-syscalls-jfs |
-| ioctl_loop05 | ltp:syscalls-jfs | FAIL | failed 0 | g-ltp-syscalls-jfs |
-| ioctl_loop06 | ltp:syscalls-jfs | FAIL | failed 0 | g-ltp-syscalls-jfs |
-| ioctl_loop07 | ltp:syscalls-jfs | FAIL | failed 0 | g-ltp-syscalls-jfs |
 | ioctl_pidfd05 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
 | ioctl_pidfd06 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| ioperm01 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| ioperm02 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| iopl01 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| iopl02 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| landlock08 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| listmount04 | ltp:syscalls-jfs | FAIL | - | g-ltp-syscalls-jfs |
-| madvise06 | ltp:syscalls-jfs | FAIL | failed 0 | g-ltp-syscalls-jfs |
-| madvise11 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| mmap22 | ltp:syscalls-jfs | FAIL | failed 0 | g-ltp-syscalls-jfs |
-| msgget04 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| msgget05 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| msgrcv03 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| process_madvise01 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
+| landlock08 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
 | recvmsg02 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| sched_getscheduler01 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| sched_rr_get_interval01 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| sched_rr_get_interval02 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| sched_rr_get_interval03 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| sched_setparam02 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| seccomp01 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| sendmsg01 | ltp:syscalls-jfs | FAIL | sendmsg01 1 TBROK : sendmsg01.c:544: ip/ifconfig failed to bring up loop back | g-ltp-syscalls-jfs |
-| sendmsg03 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| sendto03 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| setsockopt05 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| setsockopt06 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| setsockopt07 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| setsockopt08 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| setsockopt09 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| setsockopt10 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
 | setxattr03 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| shmget02 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| shmget05 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| shmget06 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| statx09 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| sysinfo03 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
-| timer_create02 | ltp:syscalls-jfs | FAIL | : TINFO: Overall timeout per run is 0h 02m 00s | g-ltp-syscalls-jfs |
-| timerfd04 | ltp:syscalls-jfs | FAIL | : TBROK: Cannot parse kernel .config | g-ltp-syscalls-jfs |
 
 ### Failed case reconciliation
 
@@ -282,7 +165,7 @@ Phase: **suite**. Reason: **suite_failed**.
 | ltp:smoketest | 0 | 0 | 0 |
 | ltp:io | 0 | 0 | 0 |
 | ltp:fs-jfs | 0 | 0 | 0 |
-| ltp:syscalls-jfs | 76 | 76 | 0 |
+| ltp:syscalls-jfs | 5 | 5 | 0 |
 
 ### Common root-cause groups
 
@@ -315,7 +198,7 @@ Attribute the failed phase, fix the cause, then rerun the lane.
 ### Risks
 
 - 9 nextest cases remain in the known-failure baseline
-- ltp:syscalls-jfs still has 76 failing cases in this environment
+- ltp:syscalls-jfs still has 5 failing cases in this environment
 
 ### Next actions
 
