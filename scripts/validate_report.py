@@ -27,8 +27,10 @@ KEEP_DAYS = 30
 # traffic cannot reach the published listing.
 CHANNELS = {"release": ROOT / "content" / "reports", "probe": ROOT / "content" / "_probe"}
 
-# Per-kind contract. The full-chain performance tables carry a slash in a
-# header (SPEED GiB/s), so only parentheses stay banned there.
+# Per-kind contract. The performance tables carry a unit slash in two header
+# cells (Speed GiB/s), so those exact names are allowed for every kind and the
+# remaining headers keep their per-kind bans.
+PERF_SLASH_HEADERS = ("Speed GiB/s", "Baseline Speed GiB/s")
 SLUGS = {
     "container-lane": {
         "title": '"Curvine container lane daily test report - %s"',
@@ -37,6 +39,7 @@ SLUGS = {
                  "no-go": "[container-lane, daily, no-go]"},
         "headings": ("## Quality conclusion", "## Test results", "## Follow-up"),
         "header_banned": ("/", "(", ")"),
+        "header_allowed": PERF_SLASH_HEADERS,
     },
     "full-chain": {
         "title": '"Curvine full-chain daily test report - %s"',
@@ -46,6 +49,7 @@ SLUGS = {
         "headings": ("## Quality conclusion", "## Test results", "## Follow-up",
                      "## Publication note"),
         "header_banned": ("(", ")"),
+        "header_allowed": PERF_SLASH_HEADERS,
     },
 }
 
@@ -95,7 +99,8 @@ def _front_matter(text: str) -> tuple[dict[str, str], str]:
     return front, parts[2]
 
 
-def _validate_table(lines: list[str], header_banned: tuple[str, ...]) -> None:
+def _validate_table(lines: list[str], header_banned: tuple[str, ...],
+                    header_allowed: tuple[str, ...] = ()) -> None:
     index = 0
     while index < len(lines):
         line = lines[index]
@@ -106,6 +111,8 @@ def _validate_table(lines: list[str], header_banned: tuple[str, ...]) -> None:
             if len(header) != len(separator):
                 raise Invalid("table header/separator width mismatch")
             for name in header:
+                if name.strip() in header_allowed:
+                    continue
                 if any(char in name for char in header_banned):
                     raise Invalid("unsupported character in table header")
             row_index = index + 2
@@ -180,7 +187,8 @@ def validate(content: str, expected_date: str | None = None,
     if "## Publication note" in spec["headings"] and (
             body.index("## Follow-up") > body.index("## Publication note")):
         raise Invalid("Publication note must follow Follow-up")
-    _validate_table(body.splitlines(), spec["header_banned"])
+    _validate_table(body.splitlines(), spec["header_banned"],
+                   spec.get("header_allowed", ()))
     return date
 
 
