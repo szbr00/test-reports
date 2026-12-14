@@ -209,11 +209,11 @@ No new failures.
 | curvine-server::journal_test::test_ufs_loader_complete_file_skips_non_mount | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-journal-leader-election |
 | curvine-server::journal_test::test_ufs_loader_mkdir_recreates_missing_ufs_parent | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-journal-leader-election |
 | curvine-server::serving_gate_failover_test::abrupt_failover_during_writes_keeps_inode_ids_unique | nextest:ci-no-ufs | FAIL | - | g-serving-gate-failover |
-| generic/035 | xfstests:generic | FAIL | - | g-xfstests-dir-nlink |
-| generic/089 | xfstests:generic | FAIL | - | g-xfstests-posix-lock |
-| generic/451 | xfstests:generic | FAIL | - | g-xfstests-read-cache |
-| generic/504 | xfstests:generic | FAIL | - | g-xfstests-posix-lock |
-| generic/795 | xfstests:generic | FAIL | - | g-xfstests-write-path |
+| generic/035 | xfstests:generic | FAIL | nlink is 1, should be 0 | g-xfstests-dir-nlink |
+| generic/089 | xfstests:generic | FAIL | can t lock lock file t_mtab : No such file or directory | g-xfstests-posix-lock |
+| generic/451 | xfstests:generic | FAIL | get stale data from buffer read | g-xfstests-read-cache |
+| generic/504 | xfstests:generic | FAIL | lock info not found | g-xfstests-posix-lock |
+| generic/795 | xfstests:generic | FAIL | output mismatch | g-xfstests-write-path |
 
 ### Failed case reconciliation
 
