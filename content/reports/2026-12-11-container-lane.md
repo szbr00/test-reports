@@ -3,30 +3,30 @@ title: "Curvine container lane daily test report - 2026-12-11"
 linkTitle: "2026-12-11 container-lane"
 date: 2026-12-11T00:00:00Z
 weight: -20261211
-tags: [container-lane, daily, go]
+tags: [container-lane, daily, no-go]
 ---
 
 ## Quality conclusion
 
 ### Executive summary
 
-> [!TIP]
-> Release decision: **GO**. Container lane **PASSED**; ran **12** profiles, **12** passed, **0** failed.
+> [!CAUTION]
+> Release decision: **NO-GO**. Container lane **FAILED**; ran **12** profiles, **10** passed, **2** failed. All **12** failures are pre-existing known-baseline failures; no new regressions were found.
 
 ### Quality gates
 
 | Gate | Criterion | Actual | Verdict |
 | --- | --- | --- | --- |
-| Profiles | Every profile deployed and every suite passed or was classified as known | 12/12 profiles passed, 7 known failures | PASS |
+| Profiles | Every profile deployed and every suite passed | 10/12 profiles passed, 12 known failures | FAIL |
 | New regressions | No failures outside the known baseline | 0 new failures | PASS |
 | Build | Scoped build produced a usable dist | completed | PASS |
 | Resource cleanup | No leftover processes or mounts | 0 processes / 0 mounts | PASS |
 | Failure attribution | Every failed case is assigned to a root-cause group | 7/7 failed case records attributed; 2 root-cause groups | PASS |
-| Performance | Report only; the numbers never block a release | 17 measured rows; 0 degraded, 6 below the baseline threshold | PASS |
+| Performance | Report only; the numbers never block a release | 17 measured rows; 0 degraded, 0 below the baseline threshold | PASS |
 
 ### Conclusion
 
-All **12** profiles ran without new regressions; **7** known failures remain in the baseline.
+The release decision is NO-GO because **12** known-baseline failures were reported. They are pre-existing and no new regressions were found. **2** of **12** profiles did not pass. Clear them before the next GO decision.
 
 ## Test results
 
@@ -42,10 +42,10 @@ All **12** profiles ran without new regressions; **7** known failures remain in 
 | ltp:fs_bind | PASS | PASS | 23.8s | passed | PASSED |
 | ltp:io | PASS | PASS | 14.0s | passed | PASSED |
 | ltp:fs-jfs | PASS | PASS | 5m13s | passed | PASSED |
-| nextest:ci-no-ufs | NOT_RECORDED | PASS | 3m23s | known_failures | PASSED |
+| nextest:ci-no-ufs | NOT_RECORDED | FAIL | 3m23s | known_failures | PASSED |
 | ltp:syscalls-jfs | PASS | PASS | 37m03s | passed | PASSED |
 | perf | NOT_RECORDED | PASS | 0.0s | passed | PASSED |
-| xfstests:generic | PASS | PASS | 43m21s | passed | PASSED |
+| xfstests:generic | PASS | FAIL | 43m21s | known_failures | PASSED |
 
 ### Suite summary
 
@@ -61,9 +61,9 @@ All **12** profiles ran without new regressions; **7** known failures remain in 
 | ltp:fs_bind | PASS | 95 | 95 | 0 | 0 | - | - | 13.4s |
 | ltp:io | PASS | 2 | 2 | 0 | 0 | - | - | 0.5s |
 | ltp:fs-jfs | PASS | 29 | 26 | 0 | 3 | - | - | 5m05s |
-| nextest:ci-no-ufs | PASS | 4225 | 4218 | 7 | 0 | 7 | 0 | 3m23s |
+| nextest:ci-no-ufs | FAIL | 4225 | 4218 | 7 | 0 | 7 | 0 | 3m23s |
 | ltp:syscalls-jfs | PASS | 1252 | 1100 | 0 | 152 | 0 | 0 | 36m50s |
-| xfstests:generic | PASS | 162 | 107 | 5 | 50 | - | - | 43m07s |
+| xfstests:generic | FAIL | 162 | 107 | 5 | 50 | 5 | 0 | 43m07s |
 
 ### LTP
 
@@ -90,34 +90,34 @@ All **12** profiles ran without new regressions; **7** known failures remain in 
 - Status: **PASS**
 - Gate mode: **report_only**
 - Conditions: threads **16**, small file count **200000**, duration seconds **6651**, mount **fuse**, fs type **curvine**
-- Baseline: frozen **2026-10-05**; compare only when conditions match.
+- Baseline: none frozen yet; rows carry no verdict.
 
 #### Metadata operations
 
 | Item | Value | Unit | Avg cost | P50 ms | P95 ms | P99 ms | Max ms | Samples | Errors | Baseline value | Value delta | Baseline P99 ms | P99 delta | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Create file | 1117.07 | ops/s | 14.32 ms | 16.38 | 32.77 | 32.77 | 611.05 | 3200000 | 0 | 21668.74 | -94.8% | 4.09 | +701.1% | fail |
-| Stat file | 48278.60 | ops/s | 0.33 ms | 0.51 | 0.51 | 1.02 | 15.24 | 3200000 | 0 | 63487.48 | -24.0% | 2.05 | -50.1% | fail |
-| Open file | 17413.78 | ops/s | 0.92 ms | 1.02 | 2.05 | 2.05 | 4.69 | 3200000 | 0 | 63113.20 | -72.4% | 2.05 | -0.1% | fail |
-| Rename file | 1567.30 | ops/s | 10.21 ms | 16.38 | 16.38 | 16.38 | 332.55 | 3200000 | 0 | 30314.48 | -94.8% | 4.09 | +300.6% | fail |
-| Delete file | 2186.80 | ops/s | 7.31 ms | 8.19 | 8.19 | 16.38 | 148.24 | 3200000 | 0 | 31231.33 | -93.0% | 4.09 | +300.6% | fail |
+| Create file | 1117.07 | ops/s | 14.32 ms | 16.38 | 32.77 | 32.77 | 611.05 | 3200000 | 0 | - | - | - | - | unknown |
+| Stat file | 48278.60 | ops/s | 0.33 ms | 0.51 | 0.51 | 1.02 | 15.24 | 3200000 | 0 | - | - | - | - | unknown |
+| Open file | 17413.78 | ops/s | 0.92 ms | 1.02 | 2.05 | 2.05 | 4.69 | 3200000 | 0 | - | - | - | - | unknown |
+| Rename file | 1567.30 | ops/s | 10.21 ms | 16.38 | 16.38 | 16.38 | 332.55 | 3200000 | 0 | - | - | - | - | unknown |
+| Delete file | 2186.80 | ops/s | 7.31 ms | 8.19 | 8.19 | 16.38 | 148.24 | 3200000 | 0 | - | - | - | - | unknown |
 
 #### FIO read and write
 
 | Item | Speed GiB/s | IOPS | Avg cost | P50 ms | P95 ms | P99 ms | Max ms | Samples | Errors | Baseline Speed GiB/s | Speed delta | Baseline P99 ms | P99 delta | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Sequential write 64KB | 6.80 | 111408.41 | 2.27 ms | 2.18 | 3.36 | 4.23 | 22.99 | 262144 | 0 | 1.71 | +297.7% | 10.94 | -61.4% | pass |
-| Sequential read 64KB | 10.93 | 179060.11 | 1.41 ms | 1.16 | 3.42 | 6.52 | 12.87 | 262144 | 0 | 2.28 | +379.3% | 12.78 | -49.0% | pass |
-| Random write 64KB | 3.32 | 54420.59 | 4.43 ms | 3.42 | 4.69 | 5.47 | 1416.01 | 262144 | 0 | 1.77 | +87.7% | 10.29 | -46.8% | pass |
-| Random read 64KB | 7.18 | 117658.89 | 2.15 ms | 2.09 | 3.23 | 3.92 | 8.55 | 262144 | 0 | 1.12 | +541.2% | 19.53 | -79.9% | pass |
-| Sequential write 256KB | 13.32 | 54567.86 | 4.60 ms | 4.36 | 7.24 | 9.24 | 15.96 | 65536 | 0 | 2.73 | +388.0% | 36.44 | -74.6% | pass |
-| Sequential read 256KB | 14.59 | 59741.11 | 4.22 ms | 3.69 | 10.55 | 15.27 | 21.11 | 65536 | 0 | 3.11 | +369.0% | 26.08 | -41.4% | pass |
-| Random write 256KB | 6.70 | 27443.89 | 8.44 ms | 3.75 | 5.47 | 6.91 | 1422.14 | 65536 | 0 | 2.51 | +166.9% | 30.28 | -77.2% | pass |
-| Random read 256KB | 13.76 | 56350.82 | 4.47 ms | 1.83 | 16.58 | 17.69 | 30.57 | 65536 | 0 | 2.37 | +480.5% | 34.34 | -48.5% | pass |
-| Sequential write 1MB | 15.49 | 15860.60 | 15.72 ms | 15.40 | 21.10 | 24.51 | 33.18 | 16384 | 0 | 3.45 | +349.0% | 191.89 | -87.2% | pass |
-| Sequential read 1MB | 8.35 | 8546.69 | 29.00 ms | 7.05 | 72.88 | 98.04 | 151.75 | 16384 | 0 | 2.72 | +206.9% | 108.53 | -9.7% | pass |
-| Random write 1MB | 7.89 | 8082.88 | 27.07 ms | 8.45 | 13.83 | 851.44 | 1414.07 | 16384 | 0 | 3.09 | +155.5% | 229.64 | +270.8% | fail |
-| Random read 1MB | 12.17 | 12459.32 | 20.17 ms | 20.32 | 22.94 | 24.77 | 36.06 | 16384 | 0 | 2.15 | +465.9% | 135.27 | -81.7% | pass |
+| Sequential write 64KB | 6.80 | 111408.41 | 2.27 ms | 2.18 | 3.36 | 4.23 | 22.99 | 262144 | 0 | - | - | - | - | unknown |
+| Sequential read 64KB | 10.93 | 179060.11 | 1.41 ms | 1.16 | 3.42 | 6.52 | 12.87 | 262144 | 0 | - | - | - | - | unknown |
+| Random write 64KB | 3.32 | 54420.59 | 4.43 ms | 3.42 | 4.69 | 5.47 | 1416.01 | 262144 | 0 | - | - | - | - | unknown |
+| Random read 64KB | 7.18 | 117658.89 | 2.15 ms | 2.09 | 3.23 | 3.92 | 8.55 | 262144 | 0 | - | - | - | - | unknown |
+| Sequential write 256KB | 13.32 | 54567.86 | 4.60 ms | 4.36 | 7.24 | 9.24 | 15.96 | 65536 | 0 | - | - | - | - | unknown |
+| Sequential read 256KB | 14.59 | 59741.11 | 4.22 ms | 3.69 | 10.55 | 15.27 | 21.11 | 65536 | 0 | - | - | - | - | unknown |
+| Random write 256KB | 6.70 | 27443.89 | 8.44 ms | 3.75 | 5.47 | 6.91 | 1422.14 | 65536 | 0 | - | - | - | - | unknown |
+| Random read 256KB | 13.76 | 56350.82 | 4.47 ms | 1.83 | 16.58 | 17.69 | 30.57 | 65536 | 0 | - | - | - | - | unknown |
+| Sequential write 1MB | 15.49 | 15860.60 | 15.72 ms | 15.40 | 21.10 | 24.51 | 33.18 | 16384 | 0 | - | - | - | - | unknown |
+| Sequential read 1MB | 8.35 | 8546.69 | 29.00 ms | 7.05 | 72.88 | 98.04 | 151.75 | 16384 | 0 | - | - | - | - | unknown |
+| Random write 1MB | 7.89 | 8082.88 | 27.07 ms | 8.45 | 13.83 | 851.44 | 1414.07 | 16384 | 0 | - | - | - | - | unknown |
+| Random read 1MB | 12.17 | 12459.32 | 20.17 ms | 20.32 | 22.94 | 24.77 | 36.06 | 16384 | 0 | - | - | - | - | unknown |
 
 ## Failures and attribution
 
@@ -152,6 +152,11 @@ No new failures.
 - curvine-server::journal_test::test_ufs_loader_complete_file_skips_non_mount
 - curvine-server::journal_test::test_ufs_loader_mkdir_recreates_missing_ufs_parent
 - curvine-server::serving_gate_failover_test::abrupt_failover_during_writes_keeps_inode_ids_unique
+- generic/035
+- generic/089
+- generic/451
+- generic/504
+- generic/795
 
 ### Failed case summary
 
@@ -196,7 +201,7 @@ No new failures.
 
 ### Defects and fixes
 
-Known failures stay in the baseline until they pass consistently.
+No new defects: the failures are pre-existing known-baseline failures. Clear them before the next GO decision, then rerun the lane.
 
 ### Risks
 
@@ -204,7 +209,7 @@ Known failures stay in the baseline until they pass consistently.
 
 ### Next actions
 
-The nightly lane reruns automatically. Keep the baseline under review.
+Fix the failures and rerun the lane; do not publish a GO decision.
 
 - rerun curvine-proto and check it against the baseline
 - rerun curvine-server and check it against the baseline
