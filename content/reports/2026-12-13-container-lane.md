@@ -21,7 +21,7 @@ tags: [container-lane, daily, no-go]
 | Failures | No failed cases, known or new | 12 failed: 0 new, 12 known | FAIL |
 | Build | Scoped build produced a usable dist | completed | PASS |
 | Resource cleanup | No leftover processes or mounts | 0 processes / 0 mounts | PASS |
-| Failure attribution | Every failed case record is assigned to a root-cause group | 7/7 failed case records attributed; 3 root-cause groups; 5 failures without a case record | PASS |
+| Failure attribution | Every failed case record is assigned to a root-cause group | 12/12 failed case records attributed; 4 root-cause groups | PASS |
 | Performance | Report only; the numbers never block a release | 17 measured rows; 0 degraded, 0 below the baseline threshold | PASS |
 
 ### Conclusion
@@ -143,6 +143,15 @@ The release decision is NO-GO because **12** known-baseline failures were report
 - Recommendation: merge the committed failover test fix and rerun the case
 - Issue: **needs_human**
 
+#### g-xfstests-known-failures
+
+- Class: **pre_existing_failure**
+- Failure layer: **environment**
+- Root-cause confidence: **low**
+- Root cause: known FUSE mount-model limits on generic xfstests cases
+- Recommendation: keep the known-failures entries and recheck after mount fixes
+- Issue: **needs_human**
+
 ### New failures
 
 No new failures.
@@ -173,6 +182,11 @@ No new failures.
 | curvine-server::journal_test::test_ufs_loader_complete_file_skips_non_mount | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-journal-leader-election |
 | curvine-server::journal_test::test_ufs_loader_mkdir_recreates_missing_ufs_parent | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-journal-leader-election |
 | curvine-server::serving_gate_failover_test::abrupt_failover_during_writes_keeps_inode_ids_unique | nextest:ci-no-ufs | FAIL | - | g-serving-gate-failover |
+| generic/035 | xfstests:generic | FAIL | - | g-xfstests-known-failures |
+| generic/089 | xfstests:generic | FAIL | - | g-xfstests-known-failures |
+| generic/451 | xfstests:generic | FAIL | - | g-xfstests-known-failures |
+| generic/504 | xfstests:generic | FAIL | - | g-xfstests-known-failures |
+| generic/795 | xfstests:generic | FAIL | - | g-xfstests-known-failures |
 
 ### Failed case reconciliation
 
@@ -206,6 +220,11 @@ No new failures.
 - Model class: **pre_existing_failure**; confidence: **low**
 - Recommendation: merge the committed failover test fix and rerun the case
 
+#### g-xfstests-known-failures
+
+- Model class: **pre_existing_failure**; confidence: **low**
+- Recommendation: keep the known-failures entries and recheck after mount fixes
+
 ## Follow-up
 
 ### Defects and fixes
@@ -225,6 +244,7 @@ Fix the failures and rerun the lane; do not publish a GO decision.
 - merge the committed stale-test fix and delete the skip entries
 - merge the committed proto test fix once upstream accepts it
 - merge the committed failover test fix and rerun the case
+- keep the known-failures entries and recheck after mount fixes
 
 ## Publication note
 
