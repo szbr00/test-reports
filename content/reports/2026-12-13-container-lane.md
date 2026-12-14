@@ -21,7 +21,7 @@ tags: [container-lane, daily, no-go]
 | Failures | No failed cases, known or new | 12 failed: 0 new, 12 known | FAIL |
 | Build | Scoped build produced a usable dist | completed | PASS |
 | Resource cleanup | No leftover processes or mounts | 0 processes / 0 mounts | PASS |
-| Failure attribution | Every failed case record is assigned to a root-cause group | 12/12 failed case records attributed; 4 root-cause groups | PASS |
+| Failure attribution | Every failed case record is assigned to a root-cause group | 12/12 failed case records attributed; 7 root-cause groups | PASS |
 | Performance | Report only; the numbers never block a release | 17 measured rows; 0 degraded, 0 below the baseline threshold | PASS |
 
 ### Conclusion
@@ -143,13 +143,40 @@ The release decision is NO-GO because **12** known-baseline failures were report
 - Recommendation: merge the committed failover test fix and rerun the case
 - Issue: **needs_human**
 
-#### g-xfstests-known-failures
+#### g-xfstests-dir-nlink
 
 - Class: **pre_existing_failure**
-- Failure layer: **environment**
-- Root-cause confidence: **low**
-- Root cause: known FUSE mount-model limits on generic xfstests cases
-- Recommendation: keep the known-failures entries and recheck after mount fixes
+- Failure layer: **product**
+- Root-cause confidence: **medium**
+- Root cause: directory nlink is 1 but xfstests expects 0 after rename overwrite
+- Recommendation: fix directory nlink semantics, then drop the baseline entry
+- Issue: **needs_human**
+
+#### g-xfstests-posix-lock
+
+- Class: **pre_existing_failure**
+- Failure layer: **product**
+- Root-cause confidence: **medium**
+- Root cause: path-keyed locks: unlinked fcntl returns ENOENT, flock absent from proc locks
+- Recommendation: fix path-keyed lock state, then drop the baseline entries
+- Issue: **needs_human**
+
+#### g-xfstests-read-cache
+
+- Class: **pre_existing_failure**
+- Failure layer: **product**
+- Root-cause confidence: **medium**
+- Root cause: buffered read racing an O_DIRECT write returns stale page-cache data
+- Recommendation: fix read cache coherence, then drop the baseline entry
+- Issue: **needs_human**
+
+#### g-xfstests-write-path
+
+- Class: **pre_existing_failure**
+- Failure layer: **product**
+- Root-cause confidence: **medium**
+- Root cause: rm and cp under drop_caches surface cp EEXIST and cmp data mismatch
+- Recommendation: fix the write path, then drop the baseline entry
 - Issue: **needs_human**
 
 ### New failures
@@ -182,11 +209,11 @@ No new failures.
 | curvine-server::journal_test::test_ufs_loader_complete_file_skips_non_mount | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-journal-leader-election |
 | curvine-server::journal_test::test_ufs_loader_mkdir_recreates_missing_ufs_parent | nextest:ci-no-ufs | FAIL | Error: NotLeaderMaster | g-journal-leader-election |
 | curvine-server::serving_gate_failover_test::abrupt_failover_during_writes_keeps_inode_ids_unique | nextest:ci-no-ufs | FAIL | - | g-serving-gate-failover |
-| generic/035 | xfstests:generic | FAIL | - | g-xfstests-known-failures |
-| generic/089 | xfstests:generic | FAIL | - | g-xfstests-known-failures |
-| generic/451 | xfstests:generic | FAIL | - | g-xfstests-known-failures |
-| generic/504 | xfstests:generic | FAIL | - | g-xfstests-known-failures |
-| generic/795 | xfstests:generic | FAIL | - | g-xfstests-known-failures |
+| generic/035 | xfstests:generic | FAIL | - | g-xfstests-dir-nlink |
+| generic/089 | xfstests:generic | FAIL | - | g-xfstests-posix-lock |
+| generic/451 | xfstests:generic | FAIL | - | g-xfstests-read-cache |
+| generic/504 | xfstests:generic | FAIL | - | g-xfstests-posix-lock |
+| generic/795 | xfstests:generic | FAIL | - | g-xfstests-write-path |
 
 ### Failed case reconciliation
 
@@ -220,10 +247,25 @@ No new failures.
 - Model class: **pre_existing_failure**; confidence: **low**
 - Recommendation: merge the committed failover test fix and rerun the case
 
-#### g-xfstests-known-failures
+#### g-xfstests-dir-nlink
 
-- Model class: **pre_existing_failure**; confidence: **low**
-- Recommendation: keep the known-failures entries and recheck after mount fixes
+- Model class: **pre_existing_failure**; confidence: **medium**
+- Recommendation: fix directory nlink semantics, then drop the baseline entry
+
+#### g-xfstests-posix-lock
+
+- Model class: **pre_existing_failure**; confidence: **medium**
+- Recommendation: fix path-keyed lock state, then drop the baseline entries
+
+#### g-xfstests-read-cache
+
+- Model class: **pre_existing_failure**; confidence: **medium**
+- Recommendation: fix read cache coherence, then drop the baseline entry
+
+#### g-xfstests-write-path
+
+- Model class: **pre_existing_failure**; confidence: **medium**
+- Recommendation: fix the write path, then drop the baseline entry
 
 ## Follow-up
 
@@ -244,7 +286,10 @@ Fix the failures and rerun the lane; do not publish a GO decision.
 - merge the committed stale-test fix and delete the skip entries
 - merge the committed proto test fix once upstream accepts it
 - merge the committed failover test fix and rerun the case
-- keep the known-failures entries and recheck after mount fixes
+- fix directory nlink semantics, then drop the baseline entry
+- fix path-keyed lock state, then drop the baseline entries
+- fix read cache coherence, then drop the baseline entry
+- fix the write path, then drop the baseline entry
 
 ## Publication note
 
