@@ -17,12 +17,12 @@ tags: [container-lane, daily, no-go]
 
 | Gate | Criterion | Actual | Verdict |
 | --- | --- | --- | --- |
-| Modules | Every module and every suite passed | 3/5 modules passed, 12 known failures | FAIL |
-| New regressions | No failures outside the known baseline | 0 new failures | PASS |
+| Modules | Every module and every suite passed | 3/5 modules passed | FAIL |
+| Failures | No failed cases, known or new | 12 failed: 0 new, 12 known | FAIL |
 | Build | Scoped build produced a usable dist | completed | PASS |
 | Resource cleanup | No leftover processes or mounts | 0 processes / 0 mounts | PASS |
-| Failure attribution | Every failed case is assigned to a root-cause group | 7/7 failed case records attributed; 2 root-cause groups | PASS |
-| Performance | Report only; the numbers never block a release | 17 measured rows; 0 degraded, 0 below the baseline threshold | PASS |
+| Failure attribution | Every failed case record is assigned to a root-cause group | 7/7 failed case records attributed; 2 root-cause groups; 5 failures without a case record | PASS |
+| Performance | Report only; the numbers never block a release | 17 measured rows; no frozen baseline yet | PASS |
 
 ### Conclusion
 
@@ -198,7 +198,7 @@ No new defects: the failures are pre-existing known-baseline failures. Clear the
 
 ### Risks
 
-- 7 nextest cases remain in the known-failure baseline
+- **12** known failures remain in the nightly baseline; they are pre-existing, not new regressions.
 
 ### Next actions
 
