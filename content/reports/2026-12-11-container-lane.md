@@ -11,13 +11,13 @@ tags: [container-lane, daily, no-go]
 ### Executive summary
 
 > [!CAUTION]
-> Release decision: **NO-GO**. Container lane **FAILED**; ran **12** profiles, **10** passed, **2** failed. All **12** failures are pre-existing known-baseline failures; no new regressions were found.
+> Release decision: **NO-GO**. Container lane **FAILED**; ran **12** profiles in **5** modules, **3** of **5** modules passed. All **12** failures are pre-existing known-baseline failures; no new regressions were found.
 
 ### Quality gates
 
 | Gate | Criterion | Actual | Verdict |
 | --- | --- | --- | --- |
-| Profiles | Every profile deployed and every suite passed | 10/12 profiles passed, 12 known failures | FAIL |
+| Modules | Every module and every suite passed | 3/5 modules passed, 12 known failures | FAIL |
 | New regressions | No failures outside the known baseline | 0 new failures | PASS |
 | Build | Scoped build produced a usable dist | completed | PASS |
 | Resource cleanup | No leftover processes or mounts | 0 processes / 0 mounts | PASS |
@@ -26,26 +26,19 @@ tags: [container-lane, daily, no-go]
 
 ### Conclusion
 
-The release decision is NO-GO because **12** known-baseline failures were reported. They are pre-existing and no new regressions were found. **2** of **12** profiles did not pass. Clear them before the next GO decision.
+The release decision is NO-GO because **12** known-baseline failures were reported. They are pre-existing and no new regressions were found. **2** of **5** modules did not pass. Clear them before the next GO decision.
 
 ## Test results
 
-### Profile summary
+### Module summary
 
-| Profile | Preflight | Result | Duration | Class | Cleanup |
-| --- | --- | --- | --- | --- | --- |
-| curvine-ci:fmt | NOT_RECORDED | PASS | 19.8s | passed | PASSED |
-| ltp:posix-cv-smoke | PASS | PASS | 20.6s | passed | PASSED |
-| ltp:fs_perms_simple | PASS | PASS | 13.9s | passed | PASSED |
-| ltp:fsx | PASS | PASS | 28.4s | passed | PASSED |
-| ltp:smoketest | PASS | PASS | 15.3s | passed | PASSED |
-| ltp:fs_bind | PASS | PASS | 23.8s | passed | PASSED |
-| ltp:io | PASS | PASS | 14.0s | passed | PASSED |
-| ltp:fs-jfs | PASS | PASS | 5m13s | passed | PASSED |
-| nextest:ci-no-ufs | NOT_RECORDED | FAIL | 3m23s | known_failures | PASSED |
-| ltp:syscalls-jfs | PASS | PASS | 37m03s | passed | PASSED |
-| perf | NOT_RECORDED | PASS | 0.0s | passed | PASSED |
-| xfstests:generic | PASS | FAIL | 43m21s | known_failures | PASSED |
+| Module | Profiles | Preflight | Result | Duration | Class | Cleanup |
+| --- | --- | --- | --- | --- | --- | --- |
+| curvine-ci | 1 | NOT_RECORDED | PASS | 19.8s | passed | PASSED |
+| LTP | 8 | PASS | PASS | 44m12s | passed | PASSED |
+| nextest | 1 | NOT_RECORDED | FAIL | 3m23s | known_failures | PASSED |
+| Performance | 1 | NOT_RECORDED | PASS | 0.0s | passed | PASSED |
+| xfstests | 1 | PASS | FAIL | 43m21s | known_failures | PASSED |
 
 ### Suite summary
 
