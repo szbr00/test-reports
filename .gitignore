@@ -2,3 +2,5 @@ public/
 resources/
 .tools/
 .hugo_build.lock
+data/perf_trends.json
+static/perf-trends/

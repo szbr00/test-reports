@@ -42,6 +42,9 @@ jobs:
           git commit -m "chore: prune reports older than 30 days [skip pages]"
           git push
 
+      - name: Build performance trend charts
+        run: python3 scripts/build_perf_trends.py
+
       - name: Setup Go
         uses: actions/setup-go@v5
         with:

@@ -65,3 +65,20 @@ html.dark .status-dot--degraded {
 html.dark .status-dot--unknown {
   color: #9ca3af;
 }
+
+.perf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  gap: 18px;
+  margin: 18px 0 30px;
+}
+
+.perf-grid .perf-chart {
+  margin: 0;
+}
+
+.perf-grid .perf-chart img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

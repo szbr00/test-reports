@@ -1,0 +1,22 @@
+{{- $data := hugo.Data.perf_trends -}}
+{{- if not $data -}}
+<p>Performance charts are generated during the site build.</p>
+{{- else -}}
+<p>Daily measurements from published container-lane reports in the last {{ $data.window_days }} days, compared with the frozen baseline ({{ $data.baseline_date }}). Each test item has its own chart: throughput or speed above, P99 latency below. The dashed line marks the baseline.</p>
+{{- $dates := $data.report_dates -}}
+{{- if $dates -}}
+<p>{{ len $dates }} report{{ if ne (len $dates) 1 }}s{{ end }} from {{ index $dates 0 }} to {{ index $dates (sub (len $dates) 1) }}.</p>
+{{- else -}}
+<p>No measured performance rows were published in this window yet.</p>
+{{- end -}}
+{{- range $section := $data.sections -}}
+<h2 id="{{ $section.id }}">{{ $section.title }}</h2>
+<div class="perf-grid">
+{{- range $item := $section.items -}}
+<figure class="perf-chart" id="{{ $item.id }}">
+<img src="{{ printf "perf-trends/%s.svg" $item.id | relURL }}" alt="{{ $item.item }} trend against the baseline" width="920" height="448">
+</figure>
+{{- end -}}
+</div>
+{{- end -}}
+{{- end -}}
