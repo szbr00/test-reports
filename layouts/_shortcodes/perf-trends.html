@@ -14,7 +14,7 @@
 <div class="perf-grid">
 {{- range $item := $section.items -}}
 <figure class="perf-chart" id="{{ $item.id }}">
-<img src="{{ printf "perf-trends/%s.svg" $item.id | relURL }}" alt="{{ $item.item }} trend against the baseline" width="920" height="448">
+<img src="{{ printf "perf-trends/%s.svg?v=%s" $item.id $data.fingerprint | relURL }}" alt="{{ $item.item }} trend against the baseline" width="920" height="448">
 </figure>
 {{- end -}}
 </div>

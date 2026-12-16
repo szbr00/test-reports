@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import math
@@ -441,6 +442,9 @@ def build_charts(baseline: dict, dates: list[str], series: dict,
         "start_date": (today - dt.timedelta(days=WINDOW_DAYS)).isoformat(),
         "end_date": today.isoformat(),
         "report_dates": dates,
+        "fingerprint": hashlib.sha256(
+            "\n".join(svg for _, svg in charts).encode("utf-8")
+        ).hexdigest()[:12],
         "sections": manifest_sections,
     }
     return manifest, charts

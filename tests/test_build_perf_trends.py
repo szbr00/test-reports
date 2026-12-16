@@ -159,6 +159,26 @@ class BuildTest(unittest.TestCase):
         saved = json.loads(data_file.read_text())
         self.assertEqual(saved["report_dates"], ["2026-12-15"])
         self.assertEqual(saved["baseline_date"], "2026-10-05")
+        self.assertRegex(saved["fingerprint"], r"^[0-9a-f]{12}$")
+
+    def test_fingerprint_changes_when_measurements_change(self):
+        self.write_report(
+            "2026-12-15",
+            [("Create file", "1000.0", "2.50")],
+            [("Sequential write 64KB", "5.0", "3.50")])
+        dates, series = trends.collect_performance(
+            self.reports, dt.date(2026, 12, 15))
+        first, _ = trends.build_charts(
+            self.baseline, dates, series, dt.date(2026, 12, 15))
+        self.write_report(
+            "2026-12-15",
+            [("Create file", "2000.0", "2.50")],
+            [("Sequential write 64KB", "5.0", "3.50")])
+        dates, series = trends.collect_performance(
+            self.reports, dt.date(2026, 12, 15))
+        second, _ = trends.build_charts(
+            self.baseline, dates, series, dt.date(2026, 12, 15))
+        self.assertNotEqual(first["fingerprint"], second["fingerprint"])
 
 
 if __name__ == "__main__":
