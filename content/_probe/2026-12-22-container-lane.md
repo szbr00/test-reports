@@ -32,7 +32,7 @@ All **1** profiles passed with no failures.
 
 | Profile | Preflight | Result | Duration | Class | Cleanup |
 | --- | --- | --- | --- | --- | --- |
-| ltp:posix-cv-smoke | PASS | PASS | 19.8s | passed | PASSED |
+| ltp:posix-cv-smoke | PASS | PASS | 22.9s | passed | PASSED |
 
 ### Suite summary
 
